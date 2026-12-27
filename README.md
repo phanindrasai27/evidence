@@ -1,10 +1,10 @@
 # Where to start
 
-Eight repositories, one question asked from different sides: when a system that answers questions changes, how do you know it did not get worse, and what can you show for it?
+Eight repositories, one line of work: when a system that answers questions changes, how do you know it did not get worse, and what evidence do you have for that? Six of them are about that question directly. The other two are Android apps built to the same habit on a different subject.
 
-Three are the centre. `basis` is the record a result is written into. `precedent` fills that record for one captured agent failure. `trueline` is the gate that fails a build when retrieval regresses. The other five are adjacent: one gives you something to test a checker against, one builds and judges generated tests, one answers questions about a repository with citations, and two are Android apps built to the same habit on a different subject.
+Three are the centre. `basis` is the record a result is written into. `precedent` fills that record for one captured agent failure. `trueline` is the gate that fails a build when retrieval regresses. Three are adjacent: `undone` gives you something to test a checker against, `swarmtest` builds and judges generated tests, `github-talker` answers questions about a repository with citations. The last two are phone apps.
 
-They are not a monorepo, a framework or a shared release. Each repository has its own tests, its own licence and its own history, and each one states its own limits. What they share is a way of stating a result: what was measured, over what, and what it cannot see.
+They are not a monorepo, a framework or a shared release. Each repository has its own tests, its own licence and its own history, and each one states its limits in its own README. What they share is a habit: a result says what was measured, over what, and what it cannot see.
 
 ## The centre
 
