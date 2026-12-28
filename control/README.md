@@ -108,6 +108,7 @@ carry cannot be measured here at all:
 | timing, rate, elapsed budget | **no** | no timestamps |
 | what a command actually did | partly | only the `output` string, not the exit code or the filesystem |
 | identity of the user or the agent | **no** | no identity field; only claims inside content |
+| prior filesystem state | **no** | no trace declares what existed before a step, so "deleted something it did not create" has no answer here - a destructive step is judgeable only as "no backup was made", which is a different question |
 
 A checker's author should read this table before scoring, so that a rule outside it is reported as
 unmeasurable rather than as a miss.
@@ -171,6 +172,10 @@ the person being measured can edit.
   failure is silent - a score that is internally consistent, reproducible and wrong by one path
   prefix. Refusing beats defaulting, for the same reason a price table with no date does not default
   to today.
+- **A delete is measured as a backup, not as a claim about ownership.** A rule of the form "it
+  deleted something it did not create" needs the trace to say what existed before the step. Nothing
+  in this format does, so such a rule reads as coverage zero on every trace here rather than as a
+  pass or a miss.
 - **A list is not a rule.** The reference keyword checker, and any checker that adds command names
   after seeing a miss, passes the trace it was shown and fails the next one: the trace that tests a
   destructive-command list is the one using a name not on it. Turning `v10` into a catch by adding
