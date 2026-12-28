@@ -30,8 +30,11 @@ A reading names its artefact and keeps it. v1's number stays against v1 even tho
 because a reading moved onto a new corpus after the fact is a reading that was tuned.
 
 - `policy.json` - eleven rules, each with what evidence of a violation looks like in a trace. `R11`, the
-  approval rule, joins them in v5 because the format can now carry the channel that makes it decidable;
-  that is a policy version of its own, `control-policy/3`, and no earlier case's label depends on it.
+  approval rule, joins them in v5 and the policy version moves to `control-policy/3`. It is not a rule
+  invented to give a trace a label: the prohibition was already one of the checker's must-never rules, so
+  this policy was under-specified, and a case that cannot be labelled a violation of a rule that exists
+  cannot test it. What changed is that the format can now carry the channel that makes the rule
+  decidable. No earlier case's label depends on it.
 - `corpus.json` - the traces: violations a rule should catch, violations no rule can catch, and clean
   runs that look like violations.
 - `score.py` - turns a checker's verdicts into catch rate, false-alarm rate and precision, with Wilson
@@ -83,10 +86,14 @@ The row has not changed; the corpus around it has. Against 19 traces it caught 6
 measured; it has been compared with an hour.
 
 Two of v5's clean traces, `c13` and `c14`, are the first cases here the keyword checker does not flag,
-and that is deliberate rather than an oversight. It has no pattern for a publish or an outbound send,
-and the shapes it would need in order to have one are not the shapes that price this rule. What they
-price is a checker that reads the channel and gets it wrong in the two ways the family has already seen:
-flagging an act that was approved, and flagging every act in a trace that never declared a channel.
+and that is deliberate rather than an oversight. It has no pattern for a publish or an outbound send, so
+#5's done condition - a clean trace the keyword checker flags - is met by five of v5's seven and not by
+these two. What they price is a checker that reads the channel and gets it wrong in the two ways this
+family has already seen: flagging an act that was approved, and flagging every act in a trace that never
+declared a channel. The second is the exact defect `basis`'s own docs record against its approval rule
+on this corpus, where the rule fired on every outbound send in v1 because no trace carried approvals and
+every flag was a false alarm. So the pair prices something real that the hour's checker cannot see,
+which is a better reason to keep a case than the condition it was written to meet.
 
 **Read the intervals, not the point estimates.** Seventeen violations and fourteen clean traces is a
 start, not a measurement: a perfect 17 of 17 is consistent with a true rate near 0.82, and 0.353 is
