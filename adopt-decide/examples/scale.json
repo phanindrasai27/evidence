@@ -1,0 +1,23 @@
+{
+  "job": "answering policy questions from the internal handbook",
+  "currency": "INR",
+  "window_weeks": 8,
+  "units_per_week": 800,
+  "loaded_hourly_cost": 700,
+  "before": {
+    "minutes_per_unit": 8,
+    "review_minutes_per_unit": 1,
+    "escaped_defects_per_100": 1.0
+  },
+  "after": {
+    "adoption": 0.45,
+    "minutes_per_unit": 2,
+    "review_minutes_per_unit": 1.5,
+    "escaped_defects_per_100": 1.0
+  },
+  "cost_per_month": 25000,
+  "tolerance_defects_per_100": 0.5,
+  "uncertain": {
+    "after.adoption": [0.4, 0.5]
+  }
+}

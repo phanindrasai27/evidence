@@ -1,0 +1,26 @@
+{
+  "job": "first-line triage of inbound support tickets",
+  "currency": "INR",
+  "window_weeks": 4,
+  "units_per_week": 400,
+  "loaded_hourly_cost": 900,
+  "before": {
+    "minutes_per_unit": 6,
+    "review_minutes_per_unit": 1,
+    "escaped_defects_per_100": 2.0
+  },
+  "after": {
+    "adoption": 0.6,
+    "minutes_per_unit": 1.5,
+    "review_minutes_per_unit": 3,
+    "escaped_defects_per_100": 2.5
+  },
+  "cost_per_month": 20000,
+  "cost_per_escaped_defect": 3000,
+  "tolerance_defects_per_100": 1.0,
+  "uncertain": {
+    "after.review_minutes_per_unit": [2, 5],
+    "after.adoption": [0.4, 0.75]
+  },
+  "review_on": "2027-01-28"
+}

@@ -1,0 +1,31 @@
+{
+  "job": "drafting replies to procurement email",
+  "currency": "INR",
+  "window_weeks": 4,
+  "units_per_week": 120,
+  "loaded_hourly_cost": 1200,
+  "before": {
+    "minutes_per_unit": 25,
+    "review_minutes_per_unit": 5,
+    "escaped_defects_per_100": 1.0
+  },
+  "after": {
+    "adoption": 0.9,
+    "minutes_per_unit": 21,
+    "review_minutes_per_unit": 8,
+    "escaped_defects_per_100": 1.2
+  },
+  "cost_per_month": 45000,
+  "cost_per_escaped_defect": 5000,
+  "tolerance_defects_per_100": 1.0,
+  "uncertain": {
+    "after.minutes_per_unit": [
+      20,
+      22
+    ],
+    "after.adoption": [
+      0.7,
+      0.95
+    ]
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "job": "summarising customer calls",
+  "currency": "INR",
+  "units_per_week": 90,
+  "loaded_hourly_cost": 1000,
+  "before": {
+    "minutes_per_unit": 18,
+    "review_minutes_per_unit": 2,
+    "escaped_defects_per_100": 1.0
+  },
+  "after": {
+    "adoption": 0.8,
+    "minutes_per_unit": 4,
+    "escaped_defects_per_100": 3.0
+  },
+  "cost_per_month": 12000,
+  "uncertain": {}
+}

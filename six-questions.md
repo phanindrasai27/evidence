@@ -4,7 +4,7 @@ Six questions, in the order a person meets them, and for each one what in this f
 
 The six come from [a post by Shen Sean Chen](https://x.com/ShenSeanChen/status/2137254839877038508) in December 2026, which argues that evals are about to become what dashboards were ten years ago, and that the people who can ask the right questions about AI spend will make better decisions than the ones who cannot. The argument is his. The ladder is a good one because each step can only be asked after the one below it.
 
-Here is what this page says before anything else: **the family is a two-rung product, Verify and Improve, presented as a six-rung ladder.** The rungs around it need things no repository can see. Adopt needs the customer's hours, Optimize needs the customer's spend, and Decide needs both plus the users. Only the middle two can be built, tested and handed over as code, and those are the two that exist here.
+Here is what this page says before anything else: **the family is a two-rung product, Verify and Improve, presented as a six-rung ladder.** Adopt and Decide now have [a protocol and a calculator](adopt-decide.md), and that is a form rather than an instrument: it holds a customer's own numbers and refuses to answer without them. It does not move the ceiling, which is still two rungs of measured, re-runnable work. The rungs around it need things no repository can see. Adopt needs the customer's hours, Optimize needs the customer's spend, and Decide needs both plus the users. Only the middle two can be built, tested and handed over as code, and those are the two that exist here.
 
 The three that are missing are named as plainly as the three that are not, because a page that softened them would be worth less than no page.
 
@@ -12,18 +12,18 @@ The three that are missing are named as plainly as the three that are not, becau
 
 | # | The question | What answers it here |
 |---|---|---|
-| 1 | Adopt: how much manual work does this take off my team | nothing here |
+| 1 | Adopt: how much manual work does this take off my team | a protocol for the numbers, not a measurement: [adopt-decide.md](adopt-decide.md) |
 | 2 | Optimize: can a cheaper model do the same job | half of it: cost is countable, quality is not |
 | 3 | Control: can I see what the agent did, and what it should never do | almost nothing: a citation check that found a real defect, and a refusal check that fails at a measured rate |
 | 4 | Verify: if an AI grades the work, who checks the grader | `undone`, `swarmtest`, and the numbers below |
 | 5 | Improve: did the problem fixed last month stay fixed | `precedent`, `trueline` |
-| 6 | Decide: is the investment worth it | nothing here |
+| 6 | Decide: is the investment worth it | a calculator that refuses without your numbers: [adopt-decide.md](adopt-decide.md) |
 
 ## 1. Adopt
 
 Nothing here measures work taken off a team. Every repository in this family measures whether a result holds up, and none of them can know how long the same task took a person before.
 
-That is not a gap we intend to fill later. The number lives in the customer's own week, in timesheets, tickets or a stopwatch, and no repository can reach it. The most anything here can do is hold the figure once somebody has it: `basis` takes a claim that carries a number, what it was measured over, and what it cannot see. Obtaining the number is the customer's work, and a framework is the whole of what is possible on this step.
+That is not a gap we intend to fill later. The number lives in the customer's own week, in timesheets, tickets or a stopwatch, and no repository can reach it. The most anything here can do is hold the figure once somebody has it: `basis` takes a claim that carries a number, what it was measured over, and what it cannot see. Obtaining the number is the customer's work, and a framework is the whole of what is possible on this step. [adopt-decide.md](adopt-decide.md) is that framework: five numbers to capture before a deployment, the same four after it, each one in a unit the team already counts, with where each already lives. It is a form and a stopwatch, not a measurement, and it says so in its first line.
 
 ## 2. Optimize
 
@@ -76,12 +76,13 @@ Between them, this step is answered, with its conditions attached.
 
 Nothing here does the arithmetic, and nothing here could.
 
-The decision needs three inputs: what the agent removed from a team's week (step 1), what it costs to run (step 2), and whether the checks that justify the rest still hold (steps 3 to 5). Only the last of those is in this family. The page that turns them into a return is a spreadsheet, and it belongs to whoever is paying.
+The decision needs three inputs: what the agent removed from a team's week (step 1), what it costs to run (step 2), and whether the checks that justify the rest still hold (steps 3 to 5). Only the last of those is in this family. The page that turns them into a return is a spreadsheet, and it belongs to whoever is paying. [adopt-decide.md](adopt-decide.md) is that spreadsheet with the arithmetic written down: it returns keep, scale, kill or no verdict, refuses when an input is missing, names the input that flips the answer, and reports a range rather than a point. The decision rule, including what would mean stop, is on the page before any number is entered.
 
 ## What this page does not claim
 
 - **It does not claim agentic evaluation.** Nothing in this family sees a run that does three things and fails at the third. Every check here looks at an answer, a test, a diff or a corpus, not at a sequence of actions.
 - **It does not claim a plan can be judged.** Whether a plan was sensible is not something a keyless check can do, and no repository here pretends to.
+- **The calculator is not an instrument.** [adopt-decide.md](adopt-decide.md) does arithmetic on numbers a team captured itself. It measures nothing, it cannot check an input, and a verdict from it is only as good as the sheet. What it does add is a refusal: a missing input, a case where the work did not move, or a decision that turns on a number nobody measured all produce no verdict rather than a confident one.
 - **It is not a roadmap.** The three missing steps are not queued work. Two of them cannot be closed by a repository at all, and the third needs a model, which would make it the first thing in the family that cannot be re-run by a reader with nothing but the code.
 - **The numbers above are quoted, not owned.** Each one lives in the repository that measured it and is linked there. If a number here stops matching the repository, the repository is right.
 
