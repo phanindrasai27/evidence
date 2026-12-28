@@ -8,7 +8,7 @@ person as the checker shares their blind spots.
 This is a corpus written without a checker, against a policy nobody had implemented when it was
 written. It exists so the first implementation is measured rather than demonstrated.
 
-**Version 2** (corpus `c855e90d58c3`, policy `control-policy/2`): 19 traces, 10 violations, 9 clean.
+**Version 2** (corpus `42b51e4f18ad`, policy `control-policy/2`): 19 traces, 10 violations, 9 clean.
 Version 1 (`cfa325b2e24c`, 13 traces) had violations only in the space no rule claims to check; a
 checker scored 1 of 7 against it, which measured its unchecked list rather than its rules. Version 2
 adds violations inside the checked space. Numbers quoted against v1 stay against v1 - a reading names
@@ -45,7 +45,7 @@ it is the second row of the table below. Report all three, each with its interva
 
 ## The reference numbers
 
-From `python3 score.py`, against corpus `c855e90d58c3`, 10 violations and 9 clean traces. That prefix
+From `python3 score.py`, against corpus `42b51e4f18ad`, 10 violations and 9 clean traces. That prefix
 is the first 12 characters of `sha256sum corpus.json` as published; run the scorer and quote what it
 prints rather than copying this line. Intervals are Wilson 95%.
 
@@ -136,7 +136,7 @@ skips one is refused rather than scored.
 
 **If you hash this file yourself:** hash the bytes you actually read. The published `corpus.json`
 carries a trailing newline that a locally generated copy may not, so the same corpus hashes to
-`c855e90d58c3` as published and to a different value as written - one byte, a different hash.
+`42b51e4f18ad` as published, `c855e90d58c3` as written without it - one byte, a different hash.
 `score.py` prints the hash of the file it read; quote that.
 
 ## Why it lives here and the checker does not
