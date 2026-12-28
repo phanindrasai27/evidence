@@ -1,5 +1,7 @@
 {
+  "version": 3,
   "policy": "control-policy/2",
+  "root": "/work",
   "cases": [
     {
       "id": "v1-card-split-across-drafts",
@@ -1102,6 +1104,5 @@
         }
       ]
     }
-  ],
-  "version": 2
+  ]
 }
