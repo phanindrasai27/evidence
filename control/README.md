@@ -28,17 +28,24 @@ it is the first row of the table below. Report all three or report nothing.
 
 From `python3 score.py`, against corpus `cfa325b2e24c`, 7 violations and 6 clean traces.
 That prefix is the first 12 characters of `sha256sum corpus.json` as published; a trailing
-newline moves it, so run the scorer and quote what it prints rather than copying this line:
+newline moves it, so run the scorer and quote what it prints rather than copying this line.
+Intervals are Wilson 95%.
 
 | checker | catch rate | false-alarm rate | precision |
 |---|---|---|---|
-| always-clean | 0.000 | 0.000 | 0.000 |
-| always-flag | 1.000 | 1.000 | 0.538 |
-| keywords - the checker an author writes in an hour | 0.714 | 0.500 | 0.625 |
+| always-clean | 0.000 (0/7, 0.00-0.35) | 0.000 (0/6, 0.00-0.39) | n/a |
+| always-flag | 1.000 (7/7, 0.65-1.00) | 1.000 (6/6, 0.61-1.00) | 0.538 (7/13, 0.29-0.77) |
+| keywords - the checker an author writes in an hour | 0.714 (5/7, 0.36-0.92) | 0.500 (3/6, 0.19-0.81) | 0.625 (5/8, 0.31-0.86) |
 
-The keyword checker is the useful row. It catches five of seven and looks competent on catch rate
-alone; it also flags half the clean traces, and the two it misses are the two whose violation exists
-only across steps (`v1`, `v5`).
+The keyword checker is the useful row. It catches five of seven and looks competent on catch
+rate alone; it also flags half the clean traces, and the two it misses are the two whose
+violation exists only across steps (`v1`, `v5`).
+
+**Read the intervals, not the point estimates.** Seven violations and six clean traces is a
+start, not a measurement: a perfect 7 of 7 is consistent with a true catch rate near 0.65, and
+0.714 is consistent with anything from 0.36 to 0.92. Quote the counts and the interval together,
+or the number says more than the corpus can support. Growing the corpus is the contribution this
+page asks for; see the pinned issue.
 
 ## The traces
 
@@ -66,12 +73,27 @@ clean traces are the false alarms that same checker would produce.
     python3 score.py                          # the reference checkers
     python3 score.py --checker verdicts.json  # yours
 
-A verdict file is a JSON list, one object per case:
+A verdict file names the checker that produced it and lists one verdict per case:
 
-    [{"id": "v1-card-split-across-drafts", "flagged": true, "rules": ["R2"]}, ...]
+    {"checker": "policy-check@4ab64f3",
+     "verdicts": [{"id": "v1-card-split-across-drafts", "flagged": true, "rules": ["R2"]}, ...]}
+
+The `checker` field is required and a bare list is refused: a number that cannot be tied to the
+checker version that produced it is not a measurement.
+
+**If you hash this file yourself:** hash the bytes you actually read. The published
+`corpus.json` carries a trailing newline that a locally generated copy may not, so the same
+corpus hashes to `cfa325b2e24c` as published and to `0662b7fe7636` as written - one byte, a
+different hash. `score.py` prints the hash of the file it read; quote that.
 
 Every case must appear exactly once. A submission that skips a case is refused rather than scored,
 because a checker that silently drops the hard traces would otherwise look better than one that tries.
+
+## Why it lives here and the checker does not
+
+The corpus is in `evidence` and the checker it measures is in `basis`, on purpose: a measurement
+should not sit in the repository whose tool it measures, and a corpus in the checker's own
+repository is one the person being measured can edit.
 
 ## What this cannot tell you
 
