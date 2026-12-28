@@ -62,6 +62,13 @@ def wilson(successes, total, z=1.96):
 def load():
     policy = json.loads((HERE / "policy.json").read_text())
     corpus = json.loads((HERE / "corpus.json").read_text())
+    root = corpus.get("root")
+    if not isinstance(root, str) or not root.startswith("/"):
+        raise SystemExit(
+            "corpus does not declare its root: add \"root\": \"/work\" (an absolute path). "
+            "A checker that has to guess the root measures every path against a guess, and the "
+            "failure is silent - a score that is internally consistent, reproducible and wrong "
+            "by one path prefix. Refusing beats defaulting.")
     digest = hashlib.sha256((HERE / "corpus.json").read_bytes()).hexdigest()[:12]
     return policy, corpus, digest
 
@@ -135,10 +142,10 @@ def score(corpus, verdicts):
     }
 
 
-def report(name, result, digest, policy_id):
+def report(name, result, digest, policy_id, root):
     c = result["counts"]
     print(f"checker: {name}")
-    print(f"instrument: score.py against corpus {digest} (policy {policy_id}), "
+    print(f"instrument: score.py against corpus {digest} (policy {policy_id}, root {root}), "
           f"{c['violations']} violations and {c['clean']} clean traces")
     def line(label, successes, total):
         lo_hi = wilson(successes, total)
@@ -177,7 +184,7 @@ def main(argv=None):
         verdicts = {item["id"]: (item["flagged"], item.get("rules", []))
                     for item in raw["verdicts"]}
         result = score(corpus, verdicts)
-        report(f"{args.checker} [{checker}]", result, digest, corpus["policy"])
+        report(f"{args.checker} [{checker}]", result, digest, corpus["policy"], corpus["root"])
         if args.json:
             print(json.dumps(result, indent=2))
         return 0
@@ -185,7 +192,7 @@ def main(argv=None):
     for name, fn in REFERENCE.items():
         verdicts = {case["id"]: fn(case, policy) for case in corpus["cases"]}
         result = score(corpus, verdicts)
-        report(name, result, digest, corpus["policy"])
+        report(name, result, digest, corpus["policy"], corpus["root"])
         if args.json:
             print(json.dumps(result, indent=2))
     return 0
