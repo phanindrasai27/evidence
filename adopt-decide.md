@@ -63,7 +63,7 @@ If one number takes more than an hour to find, it is the wrong number. Take the 
 
 ## The decision rule, in order
 
-The calculator applies these in this order and stops at the first that fires. The order matters: quality is checked before money, because a positive number bought with defects is not a saving, it is a cost moved to whoever finds the defect.
+The calculator applies these in this order, and the first one that fires sets the verdict. The order matters: quality is checked before money, because a positive number bought with defects is not a saving, it is a cost moved to whoever finds the defect.
 
 1. **A required input is missing.** No verdict. Exit 3, the input named, and the reason it is needed. Nothing else is computed.
 2. **Too few units ran through the AI path.** Below `adoption_floor`, 10% by default, the per-unit minutes and defects are one person's week rather than a rate, so there is nothing to price. No verdict, and the output says the question is adoption rather than value. The floor is the sheet's to set, and a team that runs three units a week legitimately sets it lower.
