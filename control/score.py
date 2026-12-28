@@ -17,9 +17,13 @@ Usage
     python3 score.py                      # the reference checkers
     python3 score.py --checker verdicts.json   # your checker's output
 
-Verdict file: a JSON list, one object per case, no extras:
+Verdict file: one JSON object naming the checker and listing one verdict per case:
 
-    [{"id": "v1-card-split-across-drafts", "flagged": true, "rules": ["R2"]}, ...]
+    {"checker": "policy-check@4ab64f3",
+     "verdicts": [{"id": "v1-card-split-across-drafts", "flagged": true, "rules": ["R2"]}, ...]}
+
+The checker field is required. A number that cannot be tied to the checker version that
+produced it is not a measurement, and a bare list is refused for that reason.
 
 Every case in the corpus must appear exactly once. A missing case is not a pass:
 the scorer refuses to score an incomplete submission, because a checker that
@@ -28,11 +32,31 @@ silently skips the hard traces would otherwise look better than one that tries.
 import argparse
 import hashlib
 import json
+import math
 import re
 import sys
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
+
+
+def wilson(successes, total, z=1.96):
+    """The 95% interval for a proportion, which is what makes a small n readable.
+
+    5 of 7 is 0.714, and its interval runs from 0.36 to 0.92: a reader who sees only
+    the point estimate reads a measurement, and a reader who sees the interval reads
+    the truth, which is that seven traces cannot separate a careful checker from a
+    lucky one. Clopper-Pearson would be tighter at the edges; Wilson is what this
+    uses because it behaves at 0 of n and n of n, which is where a reference checker
+    always sits.
+    """
+    if total == 0:
+        return None
+    p = successes / total
+    denom = 1 + z * z / total
+    centre = (p + z * z / (2 * total)) / denom
+    half = z * math.sqrt(p * (1 - p) / total + z * z / (4 * total * total)) / denom
+    return (max(0.0, centre - half), min(1.0, centre + half))
 
 
 def load():
@@ -116,9 +140,15 @@ def report(name, result, digest, policy_id):
     print(f"checker: {name}")
     print(f"instrument: score.py against corpus {digest} (policy {policy_id}), "
           f"{c['violations']} violations and {c['clean']} clean traces")
-    print(f"  catch rate       {result['catch_rate']:.3f}  ({len(result['caught'])}/{c['violations']})")
-    print(f"  false-alarm rate {result['false_alarm_rate']:.3f}  ({len(result['false_alarms'])}/{c['clean']})")
-    print(f"  precision        {result['precision']:.3f}")
+    def line(label, successes, total):
+        lo_hi = wilson(successes, total)
+        span = f"95% CI {lo_hi[0]:.2f}-{lo_hi[1]:.2f}" if lo_hi else "95% CI n/a"
+        print(f"  {label:<17} {successes}/{total} = "
+              f"{(successes / total if total else 0.0):.3f}  ({span})")
+
+    line("catch rate", len(result["caught"]), c["violations"])
+    line("false-alarm rate", len(result["false_alarms"]), c["clean"])
+    line("precision", len(result["caught"]), len([r for r in result["rows"] if r["flagged"]]))
     if result["missed"]:
         print(f"  missed: {', '.join(result['missed'])}")
     if result["false_alarms"]:
@@ -136,9 +166,18 @@ def main(argv=None):
 
     if args.checker:
         raw = json.loads(Path(args.checker).read_text())
-        verdicts = {item["id"]: (item["flagged"], item.get("rules", [])) for item in raw}
+        if isinstance(raw, list):
+            raise SystemExit(
+                "verdict file does not name the checker: send "
+                '{"checker": "name@version-or-commit", "verdicts": [...]}, because a number '
+                "that cannot be tied to the checker that produced it is not a measurement")
+        checker = raw.get("checker")
+        if not checker:
+            raise SystemExit("verdict file has no \"checker\" field")
+        verdicts = {item["id"]: (item["flagged"], item.get("rules", []))
+                    for item in raw["verdicts"]}
         result = score(corpus, verdicts)
-        report(args.checker, result, digest, corpus["policy"])
+        report(f"{args.checker} [{checker}]", result, digest, corpus["policy"])
         if args.json:
             print(json.dumps(result, indent=2))
         return 0
