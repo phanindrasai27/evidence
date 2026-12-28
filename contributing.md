@@ -1,6 +1,6 @@
 # Contributing
 
-Nine repositories, one habit: a result says what it measured, over what, and what it cannot see. This page is the menu of what each one is asking for now, and the path from reading an ask to opening a pull request. It carries no roadmap: if a repository has nothing open, it is not asking for that kind of help today.
+One habit across every repository here: a result says what it measured, over what, and what it cannot see. This page is the menu of what each one is asking for now, and the path from reading an ask to opening a pull request. It carries no roadmap: if a repository has nothing open, it is not asking for that kind of help today.
 
 **First time here, and twenty minutes to spare:** [undone #7](https://github.com/phanindrasai27/undone/issues/7) is one reverted commit, a lint that names the rule you broke, and your name in the corpus. It is the shortest real contribution in this family, and a maintainer answers before you write anything.
 
@@ -47,7 +47,7 @@ If an issue carries `needs: owner`, a maintainer answers your comment before you
 
 An issue with no `good first issue` label and no `size:` is not ready. Tell us and it will be fixed rather than left to waste your evening.
 
-## The ninth repository
+## The corpus, which is not one of the repositories above
 
 A public corpus of questions, each with two independent correct answers by two different authors and one wrong answer by a third, drawn from Stack Exchange, is being built. When its construction rules are committed it will take four kinds of item: a question, a second answer by a new author, a wrong answer with the reason it is wrong, and a relabel with an argument. Nothing is listed for it here until then, because a corpus that accepts items before its rules are fixed cannot be read as built rather than tuned.
 
