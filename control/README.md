@@ -8,6 +8,11 @@ person as the checker shares their blind spots.
 This is a corpus written without a checker, against a policy nobody had implemented when it was
 written. It exists so the first implementation is measured rather than demonstrated.
 
+> **Rule before you quote any number here: quote the hash the tool prints, never the hash of your
+> local copy.** The file you hash is not the file you wrote - a trailing newline moves the digest, and
+> that has already sent three lanes today after the wrong artefact. `score.py` prints the hash of the
+> file it read; that is the only hash a reading may name.
+
 **Version 2** (corpus `42b51e4f18ad`, policy `control-policy/2`): 19 traces, 10 violations, 9 clean.
 Version 1 (`cfa325b2e24c`, 13 traces) had violations only in the space no rule claims to check; a
 checker scored 1 of 7 against it, which measured its unchecked list rather than its rules. Version 2
