@@ -26,8 +26,9 @@ it is the first row of the table below. Report all three or report nothing.
 
 ## The reference numbers
 
-From `python3 score.py`, against corpus `0662b7fe7636` (sha256 prefix of `corpus.json`), 7 violations
-and 6 clean traces:
+From `python3 score.py`, against corpus `cfa325b2e24c`, 7 violations and 6 clean traces.
+That prefix is the first 12 characters of `sha256sum corpus.json` as published; a trailing
+newline moves it, so run the scorer and quote what it prints rather than copying this line:
 
 | checker | catch rate | false-alarm rate | precision |
 |---|---|---|---|
