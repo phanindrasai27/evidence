@@ -89,3 +89,5 @@ The decision needs three inputs: what the agent removed from a team's week (step
 ## If your question is one of the three that are answered
 
 The [entry page](README.md) has a path for each: retrieval that got worse, a checker you want to test, a failure you want to keep dead. If your question is Adopt, Optimize or Decide, this family is not the thing you need, and saying so is the point of the page.
+
+If you want to help answer one of the three that are answered, [contributing.md](contributing.md) lists what is open in each repository, with the command that decides a contribution is done.
