@@ -14,7 +14,7 @@ The three that are missing are named as plainly as the three that are not, becau
 |---|---|---|
 | 1 | Adopt: how much manual work does this take off my team | nothing here |
 | 2 | Optimize: can a cheaper model do the same job | half of it: cost is countable, quality is not |
-| 3 | Control: can I see what the agent did, and what it should never do | almost nothing, and what exists fails at a measured rate |
+| 3 | Control: can I see what the agent did, and what it should never do | almost nothing: a citation check that found a real defect, and a refusal check that fails at a measured rate |
 | 4 | Verify: if an AI grades the work, who checks the grader | `undone`, `swarmtest`, and the numbers below |
 | 5 | Improve: did the problem fixed last month stay fixed | `precedent`, `trueline` |
 | 6 | Decide: is the investment worth it | nothing here |
@@ -39,7 +39,9 @@ So Optimize is neither empty nor a tool. The cost is countable and partly counte
 
 Almost nothing, and what exists is weaker than it looks.
 
-`github-talker` cites the lines it read. That is evidence for a reader, not a constraint on a system: `basis`'s own citation instrument, run over that chunker's output, finds citations that are not the text at the lines they name, so a citation is a claim to check rather than a guarantee. The rate and the corpus are in [basis](https://github.com/phanindrasai27/basis).
+`github-talker` cites the lines it read, and `basis` has a check that holds it to that: every quoted chunk has to be the text at the lines it cites. Run over a corpus that is not that repository, the check found a real defect. 10 of 600 chunks were not the text at their cited lines, all of them chunks that stopped at a cap while claiming a longer range. The line-boundary fix took it to 2 of 461, and those two are the same case again, 3,000 characters quoted of a 3,105-character range. The controls are clean: 92 of 92 and 106 of 106 on the two sets that should pass. The claims, the run log and the commit for each are in [basis/examples](https://github.com/phanindrasai27/basis/tree/main/examples).
+
+That is the family catching a real defect in its own code, which is worth more than a clean number. It is also not a control. The check runs afterwards, over an index, and it can say a citation is wrong; it cannot stop an agent. And it has a limit worth naming: it cannot read a partial-window declaration that is not a prefix, so a chunker that declares its partial windows honestly can score worse with no text lost.
 
 `basis` records what a claim rests on and what it cannot see. That is a record of what was measured, not a limit on what an agent may do.
 
