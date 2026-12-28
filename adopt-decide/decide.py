@@ -235,37 +235,39 @@ def decide(sheet):
     if result["after_minutes_per_unit"] > 0:
         review_share = values["after.review_minutes_per_unit"] / result["after_minutes_per_unit"]
 
-    verdict, reason = "keep", ""
+    # Every rule that fires is collected, in the order the page states them. The
+    # first one is the verdict; the rest are reported, because a reader acts on
+    # the reason shown and one reason when two apply teaches the wrong lesson.
+    firings = []
     if result["delta_minutes_per_unit"] <= 0:
-        verdict = "stop"
-        reason = ("nothing moved: the AI path takes %.1f minutes a unit against %.1f before, "
-                  "so there is no saving to weigh against the cost"
-                  % (result["after_minutes_per_unit"], result["before_minutes_per_unit"]))
-    elif extra > tolerance:
-        verdict = "stop"
-        reason = ("defects rose from %.1f to %.1f per 100 units, past the tolerance of %.1f. "
-                  "The money says %s a month, and it is being bought with defects that land "
-                  "on someone else's week"
-                  % (values["before.escaped_defects_per_100"],
-                     values["after.escaped_defects_per_100"], tolerance,
-                     fmt(net, sheet.get("currency", ""))))
-    elif high < 0:
-        verdict = "kill"
-        reason = ("even at the best end of the stated ranges the case loses %s a month"
-                  % fmt(-high, sheet.get("currency", "")))
+        firings.append(("stop", "nothing moved: the AI path takes %.1f minutes a unit against "
+                        "%.1f before, so there is no saving to weigh against the cost"
+                        % (result["after_minutes_per_unit"], result["before_minutes_per_unit"])))
+    if extra > tolerance:
+        tail = ("The money says %s a month, and it is being bought with defects that land on "
+                "someone else's week" % fmt(net, sheet.get("currency", ""))) if net > 0 else (
+                "The money does not rescue it either: %s a month" % fmt(net, sheet.get("currency", "")))
+        firings.append(("stop", "defects rose from %.1f to %.1f per 100 units, past the "
+                        "tolerance of %.1f. %s"
+                        % (values["before.escaped_defects_per_100"],
+                           values["after.escaped_defects_per_100"], tolerance, tail)))
+    if high < 0:
+        firings.append(("kill", "even at the best end of the stated ranges the case loses %s a month"
+                        % fmt(-high, sheet.get("currency", ""))))
     elif low < 0 <= high:
-        verdict = "undecided"
         names = [label(f["input"]) for f in flips if f["inside_range"]] or [label(p) for p in uncertain]
-        reason = ("the sign turns on %s: the range you gave straddles zero, so capture %s "
-                  "before deciding" % (join_words(names), "that number" if len(names) == 1 else "those numbers"))
+        firings.append(("undecided", "the sign turns on %s: the range you gave straddles zero, "
+                        "so capture %s before deciding"
+                        % (join_words(names), "that number" if len(names) == 1 else "those numbers")))
     elif values["after.adoption"] < 0.8 and review_share < 0.5:
-        verdict = "scale"
-        reason = ("the case pays and only %d%% of units run through the AI path, so the "
-                  "constraint is coverage rather than value"
-                  % round(values["after.adoption"] * 100))
+        firings.append(("scale", "the case pays and only %d%% of units run through the AI path, "
+                        "so the constraint is coverage rather than value"
+                        % round(values["after.adoption"] * 100)))
     else:
-        verdict = "keep"
-        reason = "the case pays across the range you gave"
+        firings.append(("keep", "the case pays across the range you gave"))
+
+    verdict, reason = firings[0]
+    also = [{"verdict": v, "reason": r} for v, r in firings[1:]]
 
     return {
         "status": "verdict",
@@ -274,6 +276,7 @@ def decide(sheet):
         "window_weeks": sheet.get("window_weeks"),
         "verdict": verdict,
         "reason": reason,
+        "also_fired": also,
         "numbers": result,
         "range": {"low": low, "high": high, "method": "one input at a time"},
         "review_share_of_after_time": review_share,
@@ -329,6 +332,11 @@ def render(result):
     out.append("%s" % result["job"])
     out.append("verdict: %s" % result["verdict"].upper())
     out.append("  %s" % result["reason"])
+    out.append("")
+    if result["also_fired"]:
+        out.append("also true of this case, and it would matter on its own")
+        for other in result["also_fired"]:
+            out.append("  %s: %s" % (other["verdict"], other["reason"]))
     out.append("")
     out.append("the arithmetic, per month")
     out.append("  human minutes a unit     %.1f before -> %.1f after (%.1f %s)"

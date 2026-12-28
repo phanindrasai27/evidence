@@ -71,6 +71,31 @@ class Verdicts(unittest.TestCase):
         self.assertIn("defects rose", result["reason"])
 
 
+class MoreThanOneRule(unittest.TestCase):
+    def test_a_case_with_two_failures_reports_both(self):
+        sheet = base()
+        sheet["after"]["minutes_per_unit"] = 5.5   # no time removed
+        sheet["after"]["escaped_defects_per_100"] = 3.0  # and defects rose
+        sheet["cost_per_escaped_defect"] = 1000
+        result = decide.decide(sheet)
+        self.assertEqual(result["verdict"], "stop")
+        self.assertIn("nothing moved", result["reason"])
+        self.assertTrue(any("defects rose" in other["reason"] for other in result["also_fired"]))
+
+    def test_a_case_that_pays_by_shipping_defects_says_the_money_would_have_said_keep(self):
+        sheet = base()
+        sheet["after"]["escaped_defects_per_100"] = 3.0
+        sheet["cost_per_escaped_defect"] = 1000
+        result = decide.decide(sheet)
+        self.assertEqual(result["verdict"], "stop")
+        self.assertTrue(any(other["verdict"] in ("keep", "scale") for other in result["also_fired"]))
+
+    def test_a_clean_case_carries_no_second_finding(self):
+        sheet = base()
+        sheet["after"]["adoption"] = 0.95
+        self.assertEqual(decide.decide(sheet)["also_fired"], [])
+
+
 class Refusals(unittest.TestCase):
     def test_a_missing_input_refuses_and_names_it(self):
         result = decide.decide(example("missing.json"))

@@ -5,7 +5,7 @@ The calculator behind [adopt-decide.md](../adopt-decide.md). Read that page firs
 ```
 python3 decide.py examples/triage.json      # a verdict, or a refusal that names the hole
 python3 decide.py examples/triage.json --json
-python3 test_decide.py                      # 21 checks, no key, no network
+python3 test_decide.py                      # 24 checks, no key, no network
 ```
 
 Exit codes: 0 a verdict was produced, 2 the sheet is invalid, 3 no verdict because an input is missing.

@@ -73,6 +73,8 @@ The calculator applies these in this order and stops at the first that fires. Th
 6. **UNDECIDED** when the net is positive at one end and negative at the other. The verdict names the input that flips it and the value where the net reaches zero. The action is not "decide", it is "capture that one number", and the sheet can carry the date to do it.
 7. **KEEP** when the net is positive across the whole range. **SCALE** when it is positive and adoption is below 80% with review under half the time that is left, because then the binding constraint is coverage rather than value.
 
+Every rule that fires is printed, not only the first. A case where the work did not move and defects also rose is stopped for the first and told about the second, because the reason a reader sees is the reason they act on, and a case that failed twice teaches something a case that failed once does not.
+
 Written as the sentence a reader needs: this framework says stop when the tool is not being used, stop when the work did not move, stop when defects rose past the line the team set, kill when even the optimistic case loses money, and refuse to answer when the sign depends on a number nobody measured.
 
 ## What the output looks like
@@ -118,7 +120,7 @@ The honest reading of that is not "it pays INR 3,400 a month". It is "it pays wh
 ```
 python3 decide.py examples/triage.json      # a verdict, or a refusal that names the hole
 python3 decide.py examples/triage.json --json
-python3 test_decide.py                      # 21 checks, no key, no network
+python3 test_decide.py                      # 24 checks, no key, no network
 ```
 
 Exit codes: 0 a verdict was produced, 2 the sheet is invalid, 3 no verdict because an input is missing. A pipeline can tell a refusal from a failure, which matters when the refusal is the correct answer.
