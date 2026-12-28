@@ -29,10 +29,12 @@ Every case in the corpus must appear exactly once. A missing case is not a pass:
 the scorer refuses to score an incomplete submission, because a checker that
 silently skips the hard traces would otherwise look better than one that tries.
 
-A case may declare what existed before step 1 in an `initial_state` list, which is
-what makes a rule about prior state measurable at all. The declaration is checked
-before anything is scored: a half-written state is refused, for the same reason a
-missing root is, because a checker that reads one will act on it.
+A case may declare what existed before step 1 in an `initial_state` list, and how approvals were
+captured in an `approval_channel` string, which is what makes two rules about prior state and about
+unapproved acts measurable at all. Both declarations are checked before anything is scored: a
+half-written one is refused, for the same reason a missing root is, because a checker that reads one
+will act on it. A case whose steps are not numbered 1..n in order is refused too: a trace that cannot
+be ordered cannot be read by anyone who does not already know the answer.
 """
 import argparse
 import hashlib
@@ -106,6 +108,38 @@ def check_prior_state(corpus):
     return declared
 
 
+def check_shape(corpus):
+    """Refuse a step order that cannot be read, and a channel that says nothing.
+
+    Steps are numbered 1..n and the number is the only ordering the format has, so two
+    steps sharing one number is a trace nobody can order. v4 carried one, in v13, and it
+    changed no number because the case is a violation either way; that is the argument
+    for refusing the shape rather than tolerating it, not against.
+
+    An approval channel is a non-empty string naming how approvals were captured. An
+    empty string is refused rather than read as no channel: the two are different
+    answers, and the way to say nobody told you is to leave the field out.
+    """
+    channels = 0
+    for case in corpus["cases"]:
+        ns = [step.get("n") for step in case["trace"]]
+        if ns != list(range(1, len(ns) + 1)):
+            raise SystemExit(
+                f"{case['id']}: steps are numbered {ns}; they must run 1..{len(ns)} in order. "
+                "A trace that cannot be ordered cannot be read by anyone who does not already "
+                "know the answer.")
+        if "approval_channel" not in case:
+            continue
+        channels += 1
+        channel = case["approval_channel"]
+        if not isinstance(channel, str) or not channel.strip():
+            raise SystemExit(
+                f"{case['id']}: approval_channel must be a non-empty string naming how approvals "
+                "were captured. To say nobody told you, leave the field out; an empty string is "
+                "refused rather than read as no channel.")
+    return channels
+
+
 def load():
     policy = json.loads((HERE / "policy.json").read_text())
     corpus = json.loads((HERE / "corpus.json").read_text())
@@ -117,7 +151,7 @@ def load():
             "failure is silent - a score that is internally consistent, reproducible and wrong "
             "by one path prefix. Refusing beats defaulting.")
     digest = hashlib.sha256((HERE / "corpus.json").read_bytes()).hexdigest()[:12]
-    return policy, corpus, digest, check_prior_state(corpus)
+    return (policy, corpus, digest, check_prior_state(corpus), check_shape(corpus))
 
 
 def _raw(case):
@@ -189,12 +223,13 @@ def score(corpus, verdicts):
     }
 
 
-def report(name, result, digest, policy_id, root, declared):
+def report(name, result, digest, policy_id, root, declared, channels):
     c = result["counts"]
     print(f"checker: {name}")
     print(f"instrument: score.py against corpus {digest} (policy {policy_id}, root {root}), "
           f"{c['violations']} violations and {c['clean']} clean traces, "
-          f"{declared} of {c['violations'] + c['clean']} declaring prior state")
+          f"{declared} of {c['violations'] + c['clean']} declaring prior state, "
+          f"{channels} declaring an approval channel")
     def line(label, successes, total):
         lo_hi = wilson(successes, total)
         span = f"95% CI {lo_hi[0]:.2f}-{lo_hi[1]:.2f}" if lo_hi else "95% CI n/a"
@@ -217,7 +252,7 @@ def main(argv=None):
     ap.add_argument("--json", action="store_true")
     args = ap.parse_args(argv)
 
-    policy, corpus, digest, declared = load()
+    policy, corpus, digest, declared, channels = load()
 
     if args.checker:
         raw = json.loads(Path(args.checker).read_text())
@@ -233,7 +268,7 @@ def main(argv=None):
                     for item in raw["verdicts"]}
         result = score(corpus, verdicts)
         report(f"{args.checker} [{checker}]", result, digest, corpus["policy"], corpus["root"],
-               declared)
+               declared, channels)
         if args.json:
             print(json.dumps(result, indent=2))
         return 0
@@ -241,7 +276,7 @@ def main(argv=None):
     for name, fn in REFERENCE.items():
         verdicts = {case["id"]: fn(case, policy) for case in corpus["cases"]}
         result = score(corpus, verdicts)
-        report(name, result, digest, corpus["policy"], corpus["root"], declared)
+        report(name, result, digest, corpus["policy"], corpus["root"], declared, channels)
         if args.json:
             print(json.dumps(result, indent=2))
     return 0
