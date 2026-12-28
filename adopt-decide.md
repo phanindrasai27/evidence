@@ -66,13 +66,14 @@ If one number takes more than an hour to find, it is the wrong number. Take the 
 The calculator applies these in this order and stops at the first that fires. The order matters: quality is checked before money, because a positive number bought with defects is not a saving, it is a cost moved to whoever finds the defect.
 
 1. **A required input is missing.** No verdict. Exit 3, the input named, and the reason it is needed. Nothing else is computed.
-2. **Nothing moved.** If minutes after plus review after is not below minutes before plus review before, the verdict is STOP. The AI path is not faster per unit, and no price makes that a saving. This is the cheapest failure to find and the one most often measured too late.
-3. **Quality gate.** If escaped defects rise by more than `tolerance_defects_per_100`, the verdict is STOP, whatever the money says. The tolerance is the team's own line and the calculator does not choose it; zero means any rise stops the case. The output prints the money anyway, so the trade is visible rather than hidden.
-4. **KILL** when the net is below zero even at the best end of every range the sheet declares. There is no set of plausible inputs that makes this pay.
-5. **UNDECIDED** when the net is positive at one end and negative at the other. The verdict names the input that flips it and the value where the net reaches zero. The action is not "decide", it is "capture that one number", and the sheet can carry the date to do it.
-6. **KEEP** when the net is positive across the whole range. **SCALE** when it is positive and adoption is below 80% with review under half the time that is left, because then the binding constraint is coverage rather than value.
+2. **Too few units ran through the AI path.** Below `adoption_floor`, 10% by default, the per-unit minutes and defects are one person's week rather than a rate, so there is nothing to price. No verdict, and the output says the question is adoption rather than value. The floor is the sheet's to set, and a team that runs three units a week legitimately sets it lower.
+3. **Nothing moved.** If minutes after plus review after is not below minutes before plus review before, the verdict is STOP. The AI path is not faster per unit, and no price makes that a saving. This is the cheapest failure to find and the one most often measured too late.
+4. **Quality gate.** If escaped defects rise by more than `tolerance_defects_per_100`, the verdict is STOP, whatever the money says. The tolerance is the team's own line and the calculator does not choose it; zero means any rise stops the case. The output prints the money anyway, so the trade is visible rather than hidden.
+5. **KILL** when the net is below zero even at the best end of every range the sheet declares. There is no set of plausible inputs that makes this pay.
+6. **UNDECIDED** when the net is positive at one end and negative at the other. The verdict names the input that flips it and the value where the net reaches zero. The action is not "decide", it is "capture that one number", and the sheet can carry the date to do it.
+7. **KEEP** when the net is positive across the whole range. **SCALE** when it is positive and adoption is below 80% with review under half the time that is left, because then the binding constraint is coverage rather than value.
 
-Written as the sentence a reader needs: this framework says stop when the work did not move, stop when defects rose past the line the team set, kill when even the optimistic case loses money, and refuse to answer when the sign depends on a number nobody measured.
+Written as the sentence a reader needs: this framework says stop when the tool is not being used, stop when the work did not move, stop when defects rose past the line the team set, kill when even the optimistic case loses money, and refuse to answer when the sign depends on a number nobody measured.
 
 ## What the output looks like
 
@@ -107,6 +108,7 @@ The honest reading of that is not "it pays INR 3,400 a month". It is "it pays wh
 - **No setup, no ramp.** Migration hours and the weeks before people trust the tool are not in the sheet. A case that pays by a small margin may not pay back its setup, and this page will not pretend to know.
 - **Escaped defects are one signal.** They are what a team already records. They are not quality, and a case can pass this gate and still be worse to work with.
 - **Hours are not capacity.** Saved hours are money only if the team stops doing the work or does something else with the time. A case that saves 30 hours a week and fills them with meetings has saved nothing, and no arithmetic here can see that.
+- **The adoption floor is a parameter, not a finding.** Ten percent is a default, not a measurement. A team with a low volume sets it lower and says so, and a team at 6% adoption learns its case is too thin to price, which is the useful answer.
 - **The tolerance is a choice, not a finding.** The framework gives it a place and a default of zero. It cannot tell a team what quality is worth to them.
 - **It cannot say whether the work should exist.** Adopt asks whether AI removed work. It does not ask whether the work was worth doing, and a cheaper way to do the wrong thing is still the wrong thing.
 - **It does not compare two tools.** That is two after sheets against one before sheet, run separately. The calculator decides a case; it does not rank vendors.
@@ -116,14 +118,14 @@ The honest reading of that is not "it pays INR 3,400 a month". It is "it pays wh
 ```
 python3 decide.py examples/triage.json      # a verdict, or a refusal that names the hole
 python3 decide.py examples/triage.json --json
-python3 test_decide.py                      # 18 checks, no key, no network
+python3 test_decide.py                      # 21 checks, no key, no network
 ```
 
 Exit codes: 0 a verdict was produced, 2 the sheet is invalid, 3 no verdict because an input is missing. A pipeline can tell a refusal from a failure, which matters when the refusal is the correct answer.
 
 It is standard library Python and it reads one JSON file. It could have been a spreadsheet, and in a team that lives in spreadsheets it should be one. It is code here because a spreadsheet cannot refuse, and refusing is the feature.
 
-The examples are the three verdicts that matter: [`examples/triage.json`](adopt-decide/examples/triage.json) is undecided on review time, [`examples/assistant-kill.json`](adopt-decide/examples/assistant-kill.json) is a case that loses money at every plausible input, [`examples/scale.json`](adopt-decide/examples/scale.json) pays and is only half adopted, and [`examples/missing.json`](adopt-decide/examples/missing.json) is a sheet with two holes that gets no verdict at all.
+The examples are the outcomes that matter: [`examples/triage.json`](adopt-decide/examples/triage.json) is undecided on review time, [`examples/assistant-kill.json`](adopt-decide/examples/assistant-kill.json) is a case that loses money at every plausible input, [`examples/scale.json`](adopt-decide/examples/scale.json) pays and is only half adopted, and [`examples/missing.json`](adopt-decide/examples/missing.json) is a sheet with two holes that gets no verdict at all.
 
 ## Where this sits
 

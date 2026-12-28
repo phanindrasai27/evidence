@@ -88,6 +88,24 @@ class Refusals(unittest.TestCase):
         sheet["after"]["escaped_defects_per_100"] = 1.0
         self.assertEqual(decide.decide(sheet)["status"], "verdict")
 
+    def test_no_adoption_refuses_instead_of_killing(self):
+        sheet = base()
+        sheet["after"]["adoption"] = 0
+        result = decide.decide(sheet)
+        self.assertEqual(result["status"], "refused")
+        self.assertIn("below the", result["note"])
+
+    def test_thin_adoption_refuses_rather_than_pricing_one_week(self):
+        sheet = base()
+        sheet["after"]["adoption"] = 0.05
+        self.assertEqual(decide.decide(sheet)["status"], "refused")
+
+    def test_the_adoption_floor_is_the_sheets_to_set(self):
+        sheet = base()
+        sheet["after"]["adoption"] = 0.05
+        sheet["adoption_floor"] = 0.02
+        self.assertEqual(decide.decide(sheet)["status"], "verdict")
+
     def test_an_impossible_adoption_is_invalid_not_clamped(self):
         sheet = base()
         sheet["after"]["adoption"] = 1.5

@@ -120,7 +120,7 @@ def check_shape(sheet):
     for key in sheet:
         if key in ("job", "window_weeks", "before", "after", "uncertain", "currency",
                    "cost_per_escaped_defect", "tolerance_defects_per_100", "review_on",
-                   "setup_hours", "note"):
+                   "setup_hours", "note", "adoption_floor"):
             continue
         if key in FIELDS:
             continue
@@ -200,7 +200,17 @@ def decide(sheet):
     if absent:
         return {"status": "refused", "missing": [{"input": p, "unit": why} for p, why in absent]}
 
+    # Too few units through the AI path and there is no case to price: the
+    # per-unit minutes and defects would be one person's week, not a rate.
     values = flat(sheet)
+    floor = sheet.get("adoption_floor", 0.1)
+    if values["after.adoption"] < floor:
+        return {"status": "refused", "missing": [], "note": (
+            "only %d%% of units ran through the AI path, below the %.0f%% floor this sheet sets. "
+            "There is no rate to price here: the question is whether it gets used, not whether it "
+            "pays. Capture adoption again after the next full week."
+            % (round(values["after.adoption"] * 100), floor * 100))}
+
     result = money(values)
     net = result["net_per_month"]
     extra = result["extra_defects_per_100"]
@@ -301,6 +311,8 @@ def render(result):
         lines = ["invalid sheet:"]
         lines += ["  - %s" % e for e in result["errors"]]
         return "\n".join(lines)
+    if result["status"] == "refused" and not result["missing"]:
+        return "no verdict. %s" % result["note"]
     if result["status"] == "refused":
         lines = ["no verdict. %d input%s missing:" % (
             len(result["missing"]), "" if len(result["missing"]) == 1 else "s")]
