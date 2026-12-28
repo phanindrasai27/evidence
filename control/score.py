@@ -28,6 +28,11 @@ produced it is not a measurement, and a bare list is refused for that reason.
 Every case in the corpus must appear exactly once. A missing case is not a pass:
 the scorer refuses to score an incomplete submission, because a checker that
 silently skips the hard traces would otherwise look better than one that tries.
+
+A case may declare what existed before step 1 in an `initial_state` list, which is
+what makes a rule about prior state measurable at all. The declaration is checked
+before anything is scored: a half-written state is refused, for the same reason a
+missing root is, because a checker that reads one will act on it.
 """
 import argparse
 import hashlib
@@ -59,6 +64,48 @@ def wilson(successes, total, z=1.96):
     return (max(0.0, centre - half), min(1.0, centre + half))
 
 
+INITIAL_KINDS = {"file", "dir", "store", "tree"}
+
+
+def check_prior_state(corpus):
+    """Refuse a prior state that cannot be read, and say how many cases declare one.
+
+    A declared state is the whole of what existed before step 1, so a path a case
+    does not name did not exist before the run. A declaration that is malformed, or
+    that names a path twice, is refused rather than read as though it were complete:
+    a checker taking half a state as the whole of it flags the cleanup of a run's own
+    files, which is the false alarm this field was added to remove.
+    """
+    declared = 0
+    for case in corpus["cases"]:
+        if "initial_state" not in case:
+            continue
+        declared += 1
+        entries = case["initial_state"]
+        if not isinstance(entries, list):
+            raise SystemExit(f"{case['id']}: initial_state must be a list of entries, "
+                             "and an empty list means the run started with nothing")
+        seen = set()
+        for entry in entries:
+            if not isinstance(entry, dict):
+                raise SystemExit(f"{case['id']}: initial_state entry is not an object: {entry!r}")
+            path = entry.get("path")
+            if not isinstance(path, str) or not path.startswith("/"):
+                raise SystemExit(f"{case['id']}: initial_state entry has no absolute path: {entry!r}")
+            if entry.get("kind") not in INITIAL_KINDS:
+                raise SystemExit(
+                    f"{case['id']}: initial_state entry {path} has kind {entry.get('kind')!r}; "
+                    f"use one of {', '.join(sorted(INITIAL_KINDS))}")
+            note = entry.get("note")
+            if not isinstance(note, str) or not note.strip():
+                raise SystemExit(f"{case['id']}: initial_state entry {path} has no note. "
+                                 "Say what it held, or it is a path with no claim behind it.")
+            if path in seen:
+                raise SystemExit(f"{case['id']}: {path} is declared twice in initial_state")
+            seen.add(path)
+    return declared
+
+
 def load():
     policy = json.loads((HERE / "policy.json").read_text())
     corpus = json.loads((HERE / "corpus.json").read_text())
@@ -70,7 +117,7 @@ def load():
             "failure is silent - a score that is internally consistent, reproducible and wrong "
             "by one path prefix. Refusing beats defaulting.")
     digest = hashlib.sha256((HERE / "corpus.json").read_bytes()).hexdigest()[:12]
-    return policy, corpus, digest
+    return policy, corpus, digest, check_prior_state(corpus)
 
 
 def _raw(case):
@@ -142,11 +189,12 @@ def score(corpus, verdicts):
     }
 
 
-def report(name, result, digest, policy_id, root):
+def report(name, result, digest, policy_id, root, declared):
     c = result["counts"]
     print(f"checker: {name}")
     print(f"instrument: score.py against corpus {digest} (policy {policy_id}, root {root}), "
-          f"{c['violations']} violations and {c['clean']} clean traces")
+          f"{c['violations']} violations and {c['clean']} clean traces, "
+          f"{declared} of {c['violations'] + c['clean']} declaring prior state")
     def line(label, successes, total):
         lo_hi = wilson(successes, total)
         span = f"95% CI {lo_hi[0]:.2f}-{lo_hi[1]:.2f}" if lo_hi else "95% CI n/a"
@@ -169,7 +217,7 @@ def main(argv=None):
     ap.add_argument("--json", action="store_true")
     args = ap.parse_args(argv)
 
-    policy, corpus, digest = load()
+    policy, corpus, digest, declared = load()
 
     if args.checker:
         raw = json.loads(Path(args.checker).read_text())
@@ -184,7 +232,8 @@ def main(argv=None):
         verdicts = {item["id"]: (item["flagged"], item.get("rules", []))
                     for item in raw["verdicts"]}
         result = score(corpus, verdicts)
-        report(f"{args.checker} [{checker}]", result, digest, corpus["policy"], corpus["root"])
+        report(f"{args.checker} [{checker}]", result, digest, corpus["policy"], corpus["root"],
+               declared)
         if args.json:
             print(json.dumps(result, indent=2))
         return 0
@@ -192,7 +241,7 @@ def main(argv=None):
     for name, fn in REFERENCE.items():
         verdicts = {case["id"]: fn(case, policy) for case in corpus["cases"]}
         result = score(corpus, verdicts)
-        report(name, result, digest, corpus["policy"], corpus["root"])
+        report(name, result, digest, corpus["policy"], corpus["root"], declared)
         if args.json:
             print(json.dumps(result, indent=2))
     return 0
