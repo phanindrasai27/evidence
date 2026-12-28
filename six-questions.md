@@ -4,9 +4,9 @@ Six questions, in the order a person meets them, and for each one what in this f
 
 The six come from [a post by Shen Sean Chen](https://x.com/ShenSeanChen/status/2137254839877038508) in December 2026, which argues that evals are about to become what dashboards were ten years ago, and that the people who can ask the right questions about AI spend will make better decisions than the ones who cannot. The argument is his. The ladder is a good one because each step can only be asked after the one below it.
 
-Here is what this page says before anything else: **the family is a two-rung product, Verify and Improve, presented as a six-rung ladder.** Adopt and Decide now have [a protocol and a calculator](adopt-decide.md), and that is a form rather than an instrument: it holds a customer's own numbers and refuses to answer without them. It does not move the ceiling, which is still two rungs of measured, re-runnable work. The rungs around it need things no repository can see. Adopt needs the customer's hours, Optimize needs the customer's spend, and Decide needs both plus the users. Only the middle two can be built, tested and handed over as code, and those are the two that exist here.
+Here is what this page says before anything else: **two of these six questions are answered here by instruments, Verify and Improve; the other four are a protocol, a partial answer, or an honest no, and the table below says which for each.** Adopt and Decide have a protocol and a calculator rather than an instrument: it holds a customer's own numbers and refuses to answer without them. Optimize and Control are partial, and their sections say how far. Nothing in this family measures a team's hours, spend or users, and no page here should read as if it did.
 
-The three that are missing are named as plainly as the three that are not, because a page that softened them would be worth less than no page.
+The rungs that are partial or empty are named as plainly as the two that are answered, because a page that softened them would be worth less than no page.
 
 ## The ladder, one line each
 
