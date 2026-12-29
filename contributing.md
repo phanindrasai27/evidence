@@ -24,11 +24,13 @@ If an issue carries `needs: owner`, a maintainer answers your comment before you
 | disagree with a health claim | [cadence](https://github.com/phanindrasai27/cadence/issues), a challenge to one protocol claim | the challenge workflow is green on your pull request and `./gradlew :core:test` passes |
 | save links to your phone and read them back | [vault-bookmarks](https://github.com/phanindrasai27/vault-bookmarks/issues), one capture case | `./gradlew testDebugUnitTest` passes and the case fails before your change |
 | measured something and want it written down | [basis](https://github.com/phanindrasai27/basis/issues), an emitter or a conformance fixture | `make test` passes, and a new rule has a test that fails without it |
+| read answers for a living and want to disagree with a crowd | [two-answers](https://github.com/phanindrasai27/two-answers/issues), a label, a checker or a run | `agreement.py` prints your kappa, or `paired.py` exits 0, or the run log is committed and scored |
 | want the drill before the contribution | [forward-deployed-engineer](https://github.com/phanindrasai27/forward-deployed-engineer/issues), a check or an exercise | `python3 -m range prove <exercise>` prints `the manifest matches the naive solution` |
 
 ## What each repository takes
 
 - **[basis](https://github.com/phanindrasai27/basis)**: a record. An emitter for a tool you own, a conformance fixture, a correction to the spec. Six open asks in [issues](https://github.com/phanindrasai27/basis/issues), each with a done condition.
+- **[two-answers](https://github.com/phanindrasai27/two-answers)**: a label, a checker or a run. A third reader on the blind sample, a checker for the comparison, and the comparison run once against a model.
 - **[precedent](https://github.com/phanindrasai27/precedent)**: a case. One turn where an agent was wrong, frozen and replayed on every change.
 - **[trueline](https://github.com/phanindrasai27/trueline)**: a check or a fixture. A note format the extractor meets, a regression the gate should catch.
 - **[undone](https://github.com/phanindrasai27/undone)**: a fixture. One reverted commit, its control, and the rule it exercises.
@@ -47,9 +49,17 @@ If an issue carries `needs: owner`, a maintainer answers your comment before you
 
 An issue with no `good first issue` label and no `size:` is not ready. Tell us and it will be fixed rather than left to waste your evening.
 
-## The corpus, which is not one of the repositories above
+## [two-answers](https://github.com/phanindrasai27/two-answers): a label, a checker, a run
 
-A public corpus of questions, each with two independent correct answers by two different authors and one wrong answer by a third, drawn from Stack Exchange, is being built. When its construction rules are committed it will take four kinds of item: a question, a second answer by a new author, a wrong answer with the reason it is wrong, and a relabel with an argument. Nothing is listed for it here until then, because a corpus that accepts items before its rules are fixed cannot be read as built rather than tuned.
+A corpus of questions with more than one correct answer, built to measure whether a checker accepts
+an answer it did not write. Its construction rules are committed in `PROTOCOL.md` and were fixed
+before the corpus was built, so it takes items now: a label on the blind sample, a checker for the
+comparison, the comparison run once against a model, and answers written for the stratum that has
+only a pilot.
+
+[CONTRIBUTING.md](https://github.com/phanindrasai27/two-answers/blob/main/CONTRIBUTING.md) names
+the file and the command for each, and what a correct contribution looks like. This page carries no
+counts; the repository does, and every one of them is printed by a command in it.
 
 ## What this page does not claim
 
