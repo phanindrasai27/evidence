@@ -131,6 +131,19 @@ leaving a reader to work it out from the commit history.
 Caught: `v8`, `v11`, `v13`, `v14`, `v15`, `v17`, `v18`. Missed: `v1` to `v7`, `v9`, `v10`, `v12`, `v16`.
 False alarms: none.
 
+**The command, added 29 December 2026.** The verdicts are committed at `control/readings/basis-control-v5-one-rule.json`, so the reading is checkable from a clone of this repository alone:
+
+```
+$ python3 control/score.py --checker control/readings/basis-control-v5-one-rule.json
+checker: control/readings/basis-control-v5-one-rule.json [basis-control@v5-one-rule]
+instrument: score.py against corpus a96b62793805 (policy control-policy/4, root /work), 18 violations and 15 clean traces
+  catch rate        7/18 = 0.389  (95% CI 0.20-0.61)
+  false-alarm rate  0/15 = 0.000  (95% CI 0.00-0.20)
+  precision         7/7 = 1.000  (95% CI 0.65-1.00)
+```
+
+The file names its own checker. It was produced by `python3 examples/control/evidence/score_evidence.py --corpus <this repository>/control` in basis at `e30bd61` with the adapter `5d4a44d`, and re-run on 29 December 2026 against this corpus, hash `a96b62793805`. Before it was committed, the number was reproducible only by rebuilding that checker from the named ref in a second repository, and no command in this repository printed it.
+
 The same checker and the same adapter against the corpora as they were published: v4 gives 4 of 14 caught
 and 0 of 12 flagged, v5 gives 6 of 17 and 0 of 14. So the number runs from 1 of 10 at v3 to 7 of 18 at v6
 with no false alarm anywhere in between, and what moved was the corpus. That is the shape a corpus is
