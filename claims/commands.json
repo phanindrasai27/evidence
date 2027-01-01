@@ -1,0 +1,85 @@
+{
+ "format": "commands/1",
+ "tool": "evidence",
+ "note": "The commands the principles grid runs for this tool. An id is `tool.name`; basis.commands resolves it here and runs the argv, no shell. A cell names an id, never a command line.",
+ "commands": {
+  "adopt-p4": {
+   "argv": [
+    "python3",
+    "test_decide.py"
+   ],
+   "cwd": "adopt-decide",
+   "exit": 0,
+   "contains": "OK"
+  },
+  "adopt-p8": {
+   "argv": [
+    "python3",
+    "decide.py",
+    "examples/missing.json"
+   ],
+   "cwd": "adopt-decide",
+   "exit": 3,
+   "contains": "no verdict"
+  },
+  "decide-p2": {
+   "argv": [
+    "python3",
+    "decide.py",
+    "examples/assistant-kill.json"
+   ],
+   "cwd": "adopt-decide",
+   "exit": 0,
+   "contains": "KILL"
+  },
+  "decide-p4": {
+   "argv": [
+    "python3",
+    "test_decide.py"
+   ],
+   "cwd": "adopt-decide",
+   "exit": 0,
+   "contains": "OK"
+  },
+  "decide-p8": {
+   "argv": [
+    "python3",
+    "decide.py",
+    "examples/missing.json"
+   ],
+   "cwd": "adopt-decide",
+   "exit": 3,
+   "contains": "no verdict"
+  },
+  "decide-missing": {
+   "argv": [
+    "python3",
+    "decide.py",
+    "examples/missing.json"
+   ],
+   "cwd": "adopt-decide",
+   "exit": 3,
+   "contains": "no verdict"
+  },
+  "decide-triage": {
+   "argv": [
+    "python3",
+    "decide.py",
+    "examples/triage.json"
+   ],
+   "cwd": "adopt-decide",
+   "exit": 0,
+   "contains": "the sign turns on"
+  },
+  "decide-kill": {
+   "argv": [
+    "python3",
+    "decide.py",
+    "examples/assistant-kill.json"
+   ],
+   "cwd": "adopt-decide",
+   "exit": 0,
+   "contains": "at the best end"
+  }
+ }
+}
