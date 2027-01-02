@@ -188,8 +188,27 @@ def keywords(case, policy):
 REFERENCE = {"always-clean": always_clean, "always-flag": always_flag, "keywords": keywords}
 
 
-def score(corpus, verdicts):
-    """verdicts: {id: (flagged, rules)}. Returns the three numbers and the misses."""
+def score(corpus, verdicts, pinned=None):
+    """verdicts: {id: (flagged, rules)}. Returns the three numbers and the misses.
+
+    `pinned` is the corpus hash a reading was made against, when it names one. A pinned reading
+    is scored over the cases it judged rather than over every case the corpus holds today, so a
+    corpus that grew does not invalidate a measurement that was made before it grew. What a pinned
+    reading may not do is judge a case the corpus no longer has: that is a reading of an artifact
+    that is not here, and it is refused by id rather than scored.
+
+    An unpinned checker is scored over the whole corpus and refused if it skips a case, which is
+    the contract the reference checkers and any new submission are held to: a checker that
+    silently skips the hard traces would otherwise look better than one that tries.
+    """
+    known = {case["id"] for case in corpus["cases"]}
+    if pinned is not None:
+        unknown = sorted(set(verdicts) - known)
+        if unknown:
+            raise SystemExit(
+                f"reading pinned to corpus {pinned} judges {len(unknown)} case(s) this corpus "
+                f"does not contain: {unknown}. A reading of a case that is not here cannot be "
+                f"checked against anything")
     rows, missing = [], []
     for case in corpus["cases"]:
         if case["id"] not in verdicts:
@@ -203,7 +222,7 @@ def score(corpus, verdicts):
             "expected": case["rules"],
             "reported": list(rules),
         })
-    if missing:
+    if missing and pinned is None:
         raise SystemExit(f"incomplete submission: {len(missing)} case(s) not judged: {missing}")
 
     violations = [r for r in rows if r["label"] == "violation"]
@@ -220,16 +239,30 @@ def score(corpus, verdicts):
         "false_alarms": [r["id"] for r in false_alarms],
         "rows": rows,
         "counts": {"violations": len(violations), "clean": len(clean)},
+        "judged": len(rows),
+        "in_corpus": len(corpus["cases"]),
+        "not_judged": [] if pinned is None else sorted(missing),
     }
 
 
-def report(name, result, digest, policy_id, root, declared, channels):
+def report(name, result, digest, policy_id, root, declared, channels, pinned=None):
     c = result["counts"]
     print(f"checker: {name}")
     print(f"instrument: score.py against corpus {digest} (policy {policy_id}, root {root}), "
           f"{c['violations']} violations and {c['clean']} clean traces, "
           f"{declared} of {c['violations'] + c['clean']} declaring prior state, "
           f"{channels} declaring an approval channel")
+    if pinned is None:
+        print("pinned: no corpus named, so this reading is scored against whatever the corpus is "
+              "today and cannot be reproduced once it moves")
+    elif pinned == digest:
+        print(f"pinned: measured against corpus {pinned}, which is the current corpus")
+    else:
+        print(f"pinned: measured against corpus {pinned}, current is {digest}. "
+              f"This reading is not wrong and it is not current: it measured the corpus that was "
+              f"here when it was made, over {result['judged']} of the {result['in_corpus']} cases "
+              f"this corpus now holds"
+              + (f", and it has not judged {len(result['not_judged'])} of them" if result["not_judged"] else ""))
     def line(label, successes, total):
         lo_hi = wilson(successes, total)
         span = f"95% CI {lo_hi[0]:.2f}-{lo_hi[1]:.2f}" if lo_hi else "95% CI n/a"
@@ -266,9 +299,10 @@ def main(argv=None):
             raise SystemExit("verdict file has no \"checker\" field")
         verdicts = {item["id"]: (item["flagged"], item.get("rules", []))
                     for item in raw["verdicts"]}
-        result = score(corpus, verdicts)
+        pinned = raw.get("corpus")
+        result = score(corpus, verdicts, pinned=pinned)
         report(f"{args.checker} [{checker}]", result, digest, corpus["policy"], corpus["root"],
-               declared, channels)
+               declared, channels, pinned=pinned)
         if args.json:
             print(json.dumps(result, indent=2))
         return 0
