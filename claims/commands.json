@@ -10,7 +10,7 @@
    ],
    "cwd": "adopt-decide",
    "exit": 0,
-   "contains": "OK"
+   "contains": "Ran 24 tests"
   },
   "adopt-p8": {
    "argv": [
