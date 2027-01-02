@@ -1,0 +1,50 @@
+{
+ "format": "basis/2",
+ "claims": [
+  {
+   "id": "decide-suite",
+   "subject": "the decide checker's own test suite",
+   "claim": "the decide checker's 24 tests pass",
+   "verdict": "supported",
+   "kind": "measured",
+   "mode": "gate",
+   "command": "evidence.adopt-p4",
+   "basis": "evidence.adopt-p4: python3 test_decide.py; exit 0",
+   "emitted_by": "evidence/claims/basis.json",
+   "coverage": {
+    "n": 24,
+    "of": 24,
+    "unit": "tests"
+   },
+   "cannot_see": [
+    "the tests are the checker's own fixtures, so they show it does what it says on those cases, not on a decision a user brings",
+    "a decision whose fields the schema cannot express"
+   ],
+   "falsifier": "a test in adopt-decide/test_decide.py that fails"
+  },
+  {
+   "id": "refusal-on-incomplete-record",
+   "subject": "the decide checker against a record with nothing to decide",
+   "claim": "a decision record missing what a verdict needs is refused with 'no verdict' rather than guessed",
+   "verdict": "supported",
+   "kind": "measured",
+   "mode": "gate",
+   "command": "evidence.adopt-p8",
+   "basis": "evidence.adopt-p8: python3 decide.py examples/missing.json; exit 3",
+   "emitted_by": "evidence/claims/basis.json",
+   "coverage": {
+    "n": 1,
+    "of": 1,
+    "unit": "record"
+   },
+   "cannot_see": [
+    "whether the fields it requires are the right ones",
+    "a record that is complete and wrong"
+   ],
+   "falsifier": "examples/missing.json printing a verdict instead of 'no verdict'",
+   "evidence": {
+    "printed": "no verdict"
+   }
+  }
+ ]
+}
