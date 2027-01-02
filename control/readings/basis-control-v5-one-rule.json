@@ -1,5 +1,6 @@
 {
  "checker": "basis-control@v5-one-rule",
+ "corpus": "a96b62793805",
  "adapter": "score_evidence.py",
  "verdicts": [
   {
